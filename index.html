@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast Offline Draw</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✏️</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Simple Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="app-title">✏️ Fast Draw</div>
+                
+                <!-- Tools -->
+                <div class="tool-group">
+                    <button class="tool-btn active" data-tool="select" title="Select (V)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M10,10V14H14V10H10M8,8H16V16H8V8Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="pan" title="Pan (Space)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M10,9V5L3,12L10,19V14.9C15,14.9 18.5,16.5 21,20C20,15 17,10 10,9Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="pencil" title="Pencil (P)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M3,17.25V21H6.75L17.81,9.94L14.06,6.19L3,17.25M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M16.24,3.56L21.19,8.5C21.97,9.29 21.97,10.55 21.19,11.34L12,20.53C10.44,22.09 7.91,22.09 6.34,20.53L2.81,17C2.03,16.21 2.03,14.95 2.81,14.16L13.41,3.56C14.2,2.78 15.46,2.78 16.24,3.56M4.22,15.58L7.76,19.11C8.54,19.9 9.8,19.9 10.59,19.11L14.12,15.58L9.17,10.63L4.22,15.58Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="rectangle" title="Rectangle (R)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M2,4H22V20H2V4M4,8V18H20V8H4Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="circle" title="Circle (C)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="line" title="Line (L)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M15,3V7.59L7.59,15H3V21H9V16.42L16.42,9H21V3H15M5,19H5.41L16.41,8H19V5H17V7.59L5.41,19M8.17,10.17L6.75,11.59L10.34,15.17L9.75,15.76L8.17,14.17L5.66,16.69L7.25,18.27L8.83,16.69L9.42,17.27L10.84,15.85L8.17,13.17L15.07,6.25C15.46,5.86 16.09,5.86 16.5,6.25C16.89,6.64 16.89,7.27 16.5,7.66L8.17,10.17Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="arrow" title="Arrow (A)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M5,12H13.17L11.29,13.88L12.71,15.3L17.41,10.59L12.71,5.88L11.29,7.29L13.17,9.17H5V12M19,3H5C3.9,3 3,3.9 3,5V9H5V5H19V19H5V15H3V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3Z"/></svg>
+                    </button>
+                    <button class="tool-btn" data-tool="text" title="Text (T)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M18.5,4L19.66,8.35L18.7,8.61C18.25,7.74 17.79,6.87 17.26,6.43C16.73,6 16.11,6 15.5,6H13V16.5C13,17 13,17.5 13.33,17.75C13.67,18 14.33,18 15,18V19H9V18C9.67,18 10.33,18 10.67,17.75C11,17.5 11,17 11,16.5V6H8.5C7.89,6 7.27,6 6.74,6.43C6.21,6.87 5.75,7.74 5.3,8.61L4.34,8.35L5.5,4H18.5Z"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="toolbar-right">
+                <!-- Color & Stroke -->
+                <div class="tool-group">
+                    <input type="color" id="stroke-color" value="#000000" title="Stroke Color">
+                    <input type="color" id="fill-color" value="#ffffff" title="Fill Color">
+                    <input type="range" id="stroke-width" min="1" max="20" value="3" title="Stroke Width">
+                    <span id="stroke-width-value">3px</span>
+                </div>
+                
+                <!-- Actions -->
+                <div class="tool-group">
+                    <button id="undo-btn" title="Undo (Ctrl+Z)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"/></svg>
+                    </button>
+                    <button id="redo-btn" title="Redo (Ctrl+Y)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z"/></svg>
+                    </button>
+                    <button id="toggle-background" title="Toggle Background">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>
+                    </button>
+                    <button id="save-png" title="Save PNG">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M14,12L10,16L14,20V16.9C18.56,16.44 22,14.42 22,12C22,9.58 18.56,7.56 14,7.1V4L10,8L14,12M2,12C2,14.42 5.44,16.44 10,16.9V20L14,16L10,12L14,8L10,4V7.1C5.44,7.56 2,9.58 2,12Z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Canvas Container -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="drawing-canvas"></canvas>
+            
+            <!-- Text Input (hidden) -->
+            <div class="text-editor-container" id="text-editor-container">
+                <textarea id="text-editor" placeholder="Type text..."></textarea>
+            </div>
+        </div>
+        
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                Tool: <span id="current-tool">Select</span>
+            </div>
+            <div class="status-item">
+                Position: <span id="mouse-position">0, 0</span>
+            </div>
+            <div class="status-item">
+                Zoom: <span id="zoom-level">100%</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
